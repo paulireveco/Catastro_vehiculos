@@ -1,5 +1,6 @@
 import io
 from datetime import datetime
+from pathlib import Path
 import textwrap
 import pandas as pd
 import plotly.express as px
@@ -21,6 +22,253 @@ st.set_page_config(
     page_icon="🚗",
     layout="wide",
 )
+
+
+# ==========================================================
+# DISEÑO EJECUTIVO - CATASTRO DE VEHÍCULOS
+# ==========================================================
+
+st.markdown("""
+<style>
+
+/* ----------------------------------------------------------
+   TIPOGRAFÍA GENERAL
+---------------------------------------------------------- */
+
+html, body, [class*="css"] {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+/* ----------------------------------------------------------
+   FONDO GENERAL
+---------------------------------------------------------- */
+
+.stApp {
+    background-color: #F4F7FA;
+}
+
+
+/* ----------------------------------------------------------
+   CONTENIDO PRINCIPAL
+---------------------------------------------------------- */
+
+[data-testid="stMainBlockContainer"] {
+    padding-top: 2rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+
+/* ----------------------------------------------------------
+   TÍTULO PRINCIPAL
+---------------------------------------------------------- */
+
+h1 {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 32px !important;
+    font-weight: 700 !important;
+    color: #123B5D !important;
+    letter-spacing: -0.5px;
+}
+
+
+/* ----------------------------------------------------------
+   TÍTULOS DE SECCIÓN
+---------------------------------------------------------- */
+
+h2 {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 23px !important;
+    font-weight: 650 !important;
+    color: #123B5D !important;
+    margin-top: 1.5rem !important;
+}
+
+
+/* ----------------------------------------------------------
+   SUBTÍTULOS
+---------------------------------------------------------- */
+
+h3 {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 19px !important;
+    font-weight: 600 !important;
+    color: #164F78 !important;
+}
+
+
+/* ----------------------------------------------------------
+   BARRA LATERAL
+---------------------------------------------------------- */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(
+        180deg,
+        #123B5D 0%,
+        #0B2D49 100%
+    );
+}
+
+
+/* Texto de la barra lateral */
+
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span {
+    color: #FFFFFF;
+}
+
+
+/* Encabezados de la barra lateral */
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #FFFFFF !important;
+}
+
+
+/* ----------------------------------------------------------
+   CONTROLES DEL SIDEBAR
+---------------------------------------------------------- */
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+}
+
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+    color: #263238 !important;
+}
+
+
+/* ----------------------------------------------------------
+   BOTONES
+---------------------------------------------------------- */
+
+.stButton > button {
+    background-color: #0078D4;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+}
+
+.stButton > button:hover {
+    background-color: #005A9E;
+    color: #FFFFFF;
+}
+
+
+/* ----------------------------------------------------------
+   PESTAÑAS
+---------------------------------------------------------- */
+
+button[data-baseweb="tab"] {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 500;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #0078D4 !important;
+}
+
+
+/* ----------------------------------------------------------
+   MÉTRICAS
+---------------------------------------------------------- */
+
+[data-testid="stMetricValue"] {
+    color: #123B5D;
+    font-weight: 650;
+    font-size: 32px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #51606E;
+    font-weight: 500;
+}
+
+
+/* ----------------------------------------------------------
+   LÍNEA DE ACENTO
+---------------------------------------------------------- */
+
+.executive-line {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        #0078D4 0%,
+        #0078D4 82%,
+        #D52B1E 82%,
+        #D52B1E 100%
+    );
+    border-radius: 3px;
+    margin-top: 4px;
+    margin-bottom: 18px;
+}
+
+/* ----------------------------------------------------------
+   TARJETAS EJECUTIVAS DE INDICADORES
+---------------------------------------------------------- */
+
+/* Contenedor de cada métrica */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E3EAF0;
+    border-top: 4px solid #0078D4;
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-height: 105px;
+
+    box-shadow:
+        0px 2px 8px rgba(18, 59, 93, 0.06);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+/* Efecto suave al pasar el mouse */
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0px 5px 15px rgba(18, 59, 93, 0.10);
+}
+
+
+/* Nombre del indicador */
+[data-testid="stMetricLabel"] {
+    color: #5D6B78 !important;
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+
+/* Número principal */
+[data-testid="stMetricValue"] {
+    color: #123B5D !important;
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+}
+
+
+/* Variación o delta, si alguna métrica la utiliza */
+[data-testid="stMetricDelta"] {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 ARCHIVO_DEFAULT = "catastro_vehiculos_transformado.xlsx"
 HOJA_DEFAULT = "Catastro_final"
@@ -205,7 +453,8 @@ def aplicar_multiselect(df, columna, etiqueta):
 
         seleccion = st.sidebar.multiselect(
             etiqueta,
-            opciones
+            opciones,
+            placeholder="Seleccionar"
         )
 
         if seleccion:
@@ -222,7 +471,8 @@ def aplicar_multiselect(df, columna, etiqueta):
 
         seleccion = st.sidebar.multiselect(
             etiqueta,
-            opciones
+            opciones,
+            placeholder="Seleccionar"
         )
 
         if seleccion:
@@ -1274,7 +1524,39 @@ def leer_dotacion_maxima(archivo):
 
     return dotacion
 
-st.title("🚗 Catastro de Vehículos")
+st.title("Catastro de Vehículos")
+
+st.markdown(
+    """
+    <div style="
+        color:#51606E;
+        font-size:16px;
+        font-weight:500;
+        margin-top:-12px;
+        margin-bottom:8px;
+    ">
+        Ministerio de Vivienda y Urbanismo · Gestión de flota institucional
+    </div>
+    <div class="executive-line"></div>
+    """,
+    unsafe_allow_html=True
+)
+
+# ----------------------------------------------------------
+# FECHA DE ÚLTIMA ACTUALIZACIÓN DEL CATASTRO
+# ----------------------------------------------------------
+
+ruta_catastro = Path(ARCHIVO_DEFAULT)
+
+if ruta_catastro.exists():
+    fecha_modificacion = datetime.fromtimestamp(
+        ruta_catastro.stat().st_mtime
+    )
+
+    st.caption(
+        "📅 Última actualización del catastro: "
+        f"{fecha_modificacion.strftime('%d-%m-%Y %H:%M')}"
+    )
 
 with st.sidebar:
     st.header("Carga de datos")
@@ -1532,8 +1814,7 @@ col3.metric("Priorización alta", f"{altas:,}".replace(",", "."))
 cuatro = df_filtrado["Cumple 4 criterios"].eq("cumple").sum() if "Cumple 4 criterios" in df_filtrado.columns else 0
 col4.metric("4 criterios", f"{cuatro:,}".replace(",", "."))
 gasto_total = df_filtrado.get("Gasto en mantención acumulada num", pd.Series(dtype=float)).sum(skipna=True)
-col5.metric("Gasto mantención", formato_pesos(gasto_total))
-
+col5.metric("Gasto mantención", f"${gasto_total / 1_000_000:,.0f} MM".replace(",", "."))
 
 # ==========================================================
 # PROYECCIÓN DE COMPRAS PARA EL AÑO 2027
@@ -1862,26 +2143,337 @@ if not propuesta_renovacion_2027.empty:
 
     buffer_proyeccion.seek(0)
 
+# ==========================================================
+# RESUMEN EJECUTIVO DE LA VISTA ACTUAL
+# ==========================================================
+
+total_vista = len(df_filtrado)
+
+servicios_vista = (
+    df_filtrado["Servicio"].nunique()
+    if "Servicio" in df_filtrado.columns
+    else 0
+)
+
+prioridad_alta_vista = (
+    df_filtrado["Priorización"]
+    .astype(str)
+    .str.strip()
+    .str.lower()
+    .eq("alta")
+    .sum()
+    if "Priorización" in df_filtrado.columns
+    else 0
+)
+
+criterios_4_vista = (
+    (df_filtrado["Cantidad criterios cumplidos"] >= 4).sum()
+    if "Cantidad criterios cumplidos" in df_filtrado.columns
+    else 0
+)
+
+gasto_vista = (
+    df_filtrado["Gasto en mantención acumulada num"].sum(
+        skipna=True
+    )
+    if "Gasto en mantención acumulada num" in df_filtrado.columns
+    else 0
+)
+
+gasto_vista_mm = gasto_vista / 1_000_000
+
+# Determinar si se está viendo el catastro completo o una selección
+if total_vista == len(df):
+    titulo_vista = "Vista general · Catastro institucional"
+else:
+    titulo_vista = "Vista filtrada · Selección actual"
+
+
+# Determinar si se está viendo el catastro completo o una selección
+if total_vista == len(df):
+    titulo_vista = "Vista general · Catastro institucional"
+else:
+    titulo_vista = "Vista filtrada · Selección actual"
+
+st.caption(titulo_vista)
+
+st.info(
+    f"**{total_vista} vehículos**  ·  "
+    f"**{servicios_vista} servicios**  ·  "
+    f"**{prioridad_alta_vista} priorización alta**  ·  "
+    f"**{criterios_4_vista} cumplen 4 criterios**  ·  "
+    f"**${gasto_vista_mm:,.0f} MM mantención**".replace(",", ".")
+)
+
+# ----------------------------------------------------------
+# MOSTRAR FILTROS ACTIVOS
+# ----------------------------------------------------------
+
+if filtros_aplicados:
+
+    filtros_texto = []
+
+    for filtro in filtros_aplicados:
+
+        if isinstance(filtro, (list, tuple)) and len(filtro) >= 2:
+
+            nombre = filtro[0]
+            valores = filtro[1]
+
+            if isinstance(valores, (list, tuple, set)):
+                valores_texto = ", ".join(
+                    str(valor) for valor in valores
+                )
+            else:
+                valores_texto = str(valores)
+
+            if valores_texto.strip():
+                filtros_texto.append(
+                    f"**{nombre}:** {valores_texto}"
+                )
+
+        else:
+            filtros_texto.append(str(filtro))
+
+    if filtros_texto:
+        st.caption(
+            "Filtros activos · "
+            + " · ".join(filtros_texto)
+        )
 
 st.subheader("Gráficos")
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4 = st.tabs([
     "Vehículos por Servicio",
     "Mayor gasto",
     "Antigüedad flota",
     "4 criterios",
-    "Antigüedad + alta",
 ])
 
 with tab1:
     if "Servicio" in df_filtrado.columns:
-        graf = df_filtrado.groupby("Servicio").size().reset_index(name="Cantidad").sort_values("Cantidad", ascending=False)
-        st.plotly_chart(px.bar(graf, x="Servicio", y="Cantidad", title="Cantidad de vehículos por Servicio"), use_container_width=True)
+
+        graf = (
+            df_filtrado.groupby("Servicio")
+            .size()
+            .reset_index(name="Cantidad")
+            .sort_values("Cantidad", ascending=True)
+        )
+
+        fig_servicio = px.bar(
+            graf,
+            x="Cantidad",
+            y="Servicio",
+            orientation="h",
+            title="Cantidad de vehículos por Servicio",
+            text="Cantidad",
+            color_discrete_sequence=["#0078D4"]
+        )
+
+        fig_servicio.update_layout(
+            font=dict(
+                family="Segoe UI",
+                size=13,
+                color="#334155"
+            ),
+
+            title=dict(
+                font=dict(
+                    size=18,
+                    color="#123B5D"
+                ),
+                x=0,
+                xanchor="left"
+            ),
+
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+
+            # Más altura para visualizar correctamente
+            # todos los Servicios
+            height=850,
+
+            margin=dict(
+                l=220,
+                r=40,
+                t=65,
+                b=50
+            ),
+
+            showlegend=False,
+
+            hoverlabel=dict(
+                bgcolor="#123B5D",
+                font_color="#FFFFFF",
+                font_family="Segoe UI"
+            )
+        )
+
+        fig_servicio.update_xaxes(
+            title_text="Cantidad de vehículos",
+            showgrid=True,
+            gridcolor="#E8EEF3",
+            gridwidth=1,
+            zeroline=False,
+            tickfont=dict(
+                size=11,
+                color="#52606D"
+            )
+        )
+
+        fig_servicio.update_yaxes(
+            title_text="",
+            showgrid=False,
+            tickfont=dict(
+                size=11,
+                color="#52606D"
+            )
+        )
+
+        fig_servicio.update_traces(
+            marker_color="#0078D4",
+            marker_line_width=0,
+
+            textposition="outside",
+
+            textfont=dict(
+                size=11,
+                color="#123B5D"
+            ),
+
+            cliponaxis=False,
+
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Vehículos: %{x}<br>"
+                "<extra></extra>"
+            )
+        )
+
+        st.plotly_chart(
+            fig_servicio,
+            use_container_width=True
+        )
 
 with tab2:
     if "Gasto en mantención acumulada num" in df_filtrado.columns:
-        cols = [c for c in ["Servicio", "I.R.N.V.M.", "Tipo vehículo", "Gasto en mantención acumulada num"] if c in df_filtrado.columns]
-        top = df_filtrado[cols].dropna(subset=["Gasto en mantención acumulada num"]).sort_values("Gasto en mantención acumulada num", ascending=False).head(20)
-        st.plotly_chart(px.bar(top, x="I.R.N.V.M.", y="Gasto en mantención acumulada num", color="Servicio", title="Top 20 vehículos con mayor gasto en mantención"), use_container_width=True)
+
+        cols = [
+            c for c in [
+                "Servicio",
+                "I.R.N.V.M.",
+                "Tipo vehículo",
+                "Gasto en mantención acumulada num"
+            ]
+            if c in df_filtrado.columns
+        ]
+
+        top = (
+            df_filtrado[cols]
+            .dropna(subset=["Gasto en mantención acumulada num"])
+            .sort_values(
+                "Gasto en mantención acumulada num",
+                ascending=False
+            )
+            .head(20)
+            .copy()
+        )
+
+        # Convertir solo para visualización a millones de pesos
+        top["Gasto MM"] = (
+            top["Gasto en mantención acumulada num"] / 1_000_000
+        )
+
+        # Orden para gráfico horizontal
+        top = top.sort_values("Gasto MM", ascending=True)
+
+        fig_gasto = px.bar(
+            top,
+        x="Gasto MM",
+        y="I.R.N.V.M.",
+        orientation="h",
+        title="Top 20 vehículos con mayor gasto en mantención",
+        text="Gasto MM",
+
+        custom_data=[
+           "Servicio",
+           "Tipo vehículo"
+    ],
+
+    color_discrete_sequence=["#0078D4"]
+)
+
+        fig_gasto.update_layout(
+            font=dict(
+                family="Segoe UI",
+                size=13,
+                color="#334155"
+            ),
+
+            title=dict(
+                font=dict(
+                    size=18,
+                    color="#123B5D"
+                ),
+                x=0,
+                xanchor="left"
+            ),
+
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+
+            height=650,
+
+            margin=dict(
+                l=120,
+                r=70,
+                t=65,
+                b=50
+            ),
+
+            showlegend=False,
+
+            hoverlabel=dict(
+                bgcolor="#123B5D",
+                font_color="#FFFFFF",
+                font_family="Segoe UI"
+            )
+        )
+
+        fig_gasto.update_xaxes(
+            title_text="Gasto acumulado en mantención ($MM)",
+            showgrid=True,
+            gridcolor="#E8EEF3",
+            zeroline=False,
+            ticksuffix=" MM"
+        )
+
+        fig_gasto.update_yaxes(
+            title_text="I.R.N.V.M.",
+            showgrid=False
+        )
+
+        fig_gasto.update_traces(
+            marker_color="#0078D4",
+            marker_line_width=0,
+
+            texttemplate="$%{text:.1f} MM",
+            textposition="outside",
+
+            cliponaxis=False,
+
+            hovertemplate=(
+                "<b>%{customdata[0]}</b><br>"
+                "I.R.N.V.M.: %{y}<br>"
+                "Tipo de vehículo: %{customdata[1]}<br>"
+                "Gasto mantención: $%{x:.1f} MM<br>"
+                "<extra></extra>"
+            )
+        )
+
+        st.plotly_chart(
+            fig_gasto,
+            use_container_width=True
+        )
 
 
 with tab3:
@@ -1892,28 +2484,164 @@ with tab3:
 
         antig = antig[
             antig["Antigüedad 2027"].between(0, 50)
-        ]
-        graf_antiguedad = px.histogram(
-            antig,
+            ]
+
+        # Preparar detalle de vehículos por antigüedad
+        antig["Antigüedad 2027"] = (
+            antig["Antigüedad 2027"]
+            .round()
+            .astype(int)
+        )
+
+        def detalle_vehiculos(grupo):
+            detalles = []
+
+            for _, fila in grupo.iterrows():
+                servicio = str(fila.get("Servicio", ""))
+                irnvm = str(fila.get("I.R.N.V.M.", ""))
+                tipo = str(fila.get("Tipo vehículo", ""))
+
+                detalles.append(
+                    f"{irnvm} · {servicio} · {tipo}"
+                )
+
+            return "<br>".join(detalles)
+
+        antig_resumen = (
+            antig
+            .groupby("Antigüedad 2027")
+            .apply(
+                lambda g: pd.Series({
+                    "Cantidad": len(g),
+                    "Detalle": detalle_vehiculos(g)
+                }),
+                include_groups=False
+            )
+            .reset_index()
+        )
+        
+        graf_antiguedad = px.bar(
+            antig_resumen,
             x="Antigüedad 2027",
-            nbins=20,
+            y="Cantidad",
+            custom_data=["Detalle"],
             title="Distribución de antigüedad de la flota al año 2027",
             labels={
                 "Antigüedad 2027": "Antigüedad del vehículo (años)",
-            }
+                "Cantidad": "Cantidad de vehículos"
+            },
+            color_discrete_sequence=["#0078D4"]
+        )
+
+        graf_antiguedad.update_layout(
+            font=dict(
+                family="Segoe UI",
+                size=13,
+                color="#334155"
+            ),
+
+            title=dict(
+                font=dict(
+                    size=18,
+                    color="#123B5D"
+                ),
+                x=0,
+                xanchor="left"
+            ),
+
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+
+            height=550,
+
+            margin=dict(
+                l=60,
+                r=40,
+                t=65,
+                b=60
+            ),
+
+            bargap=0.08,
+            showlegend=False,
+
+            hoverlabel=dict(
+                bgcolor="#123B5D",
+                font_color="#FFFFFF",
+                font_family="Segoe UI"
+            )
+        )
+
+                # Zona correspondiente al criterio de antigüedad >= 8 años
+        graf_antiguedad.add_vrect(
+            x0=8,
+            x1=50,
+            fillcolor="#D52B1E",
+            opacity=0.06,
+            layer="below",
+            line_width=0
+        )
+
+        # Línea del umbral de 8 años
+        graf_antiguedad.add_vline(
+            x=8,
+            line_width=2,
+            line_dash="dash",
+            line_color="#D52B1E"
+        )
+
+        graf_antiguedad.add_annotation(
+            x=8,
+            y=1,
+            yref="paper",
+            text="Criterio ≥ 8 años",
+            showarrow=False,
+            xanchor="left",
+            yanchor="bottom",
+            font=dict(
+                family="Segoe UI",
+                size=12,
+                color="#D52B1E"
+            ),
+            bgcolor="#FFFFFF",
+            bordercolor="#D52B1E",
+            borderwidth=1,
+            borderpad=4
         )
 
         graf_antiguedad.update_xaxes(
-            title_text="Antigüedad del vehículo (años)"
+            title_text="Antigüedad del vehículo (años)",
+            showgrid=False,
+            zeroline=False,
+            tickfont=dict(
+                size=11,
+                color="#52606D"
+            )
         )
 
         graf_antiguedad.update_yaxes(
-            title_text="Cantidad"
+            title_text="Cantidad de vehículos",
+            showgrid=True,
+            gridcolor="#E8EEF3",
+            gridwidth=1,
+            zeroline=False,
+            tickfont=dict(
+                size=11,
+                color="#52606D"
+            )
         )
+
         graf_antiguedad.update_traces(
+            marker_color="#0078D4",
+            marker_line_width=0,
+
+            text=antig_resumen["Cantidad"],
+            textposition="outside",
+
             hovertemplate=(
-                "Antigüedad: %{x} años<br>"
-                "Cantidad: %{y}"
+                "<b>Antigüedad: %{x} años</b><br>"
+                "Cantidad: %{y} vehículos<br><br>"
+                "<b>Detalle de vehículos:</b><br>"
+                "%{customdata[0]}"
                 "<extra></extra>"
             )
         )
@@ -1924,13 +2652,208 @@ with tab3:
         )
 
 with tab4:
-    if "Cumple 4 criterios" in df_filtrado.columns:
-        graf = df_filtrado.groupby("Cumple 4 criterios").size().reset_index(name="Cantidad")
-        st.plotly_chart(px.bar(graf, x="Cumple 4 criterios", y="Cantidad", title="Vehículos que cumplen con 4 criterios"), use_container_width=True)
 
-with tab5:
-    graf = df_filtrado.groupby("Cumple antigüedad y priorización alta").size().reset_index(name="Cantidad")
-    st.plotly_chart(px.bar(graf, x="Cumple antigüedad y priorización alta", y="Cantidad", title="Vehículos que cumplen antigüedad y priorización alta"), use_container_width=True)
+    # Verificar que exista la columna de 4 criterios
+    if "Cantidad criterios cumplidos" in df_filtrado.columns:
+
+        # Seleccionar solamente vehículos que cumplen los 4 criterios
+        df_4criterios = df_filtrado[
+            df_filtrado["Cantidad criterios cumplidos"] >= 4
+        ].copy()
+
+        if not df_4criterios.empty:
+
+            # --------------------------------------------------
+            # Crear detalle de vehículos por Servicio
+            # --------------------------------------------------
+
+            def detalle_4_criterios(grupo):
+
+                detalles = []
+
+                for _, fila in grupo.iterrows():
+
+                    irnvm = str(
+                        fila.get("I.R.N.V.M.", "")
+                    )
+
+                    tipo = str(
+                        fila.get("Tipo vehículo", "")
+                    )
+
+                    anio = str(
+                        fila.get("Año Vehículo", "")
+                    )
+
+                    detalles.append(
+                        f"{irnvm} · {tipo} · Año {anio}"
+                    )
+
+                return "<br>".join(detalles)
+
+
+            # --------------------------------------------------
+            # Resumen por Servicio
+            # --------------------------------------------------
+
+            resumen_4 = (
+                df_4criterios
+                .groupby("Servicio")
+                .apply(
+                    lambda g: pd.Series({
+                        "Cantidad": len(g),
+                        "Detalle": detalle_4_criterios(g)
+                    })
+                )
+                .reset_index()
+            )
+
+            # Orden necesario para barras horizontales
+            resumen_4 = resumen_4.sort_values(
+                "Cantidad",
+                ascending=True
+            )
+
+
+            # --------------------------------------------------
+            # Crear gráfico
+            # --------------------------------------------------
+
+            fig_4 = px.bar(
+                resumen_4,
+                x="Cantidad",
+                y="Servicio",
+                orientation="h",
+
+                custom_data=[
+                    "Detalle"
+                ],
+
+                title=(
+                    "Vehículos que cumplen los 4 criterios "
+                    "por Servicio"
+                ),
+
+                text="Cantidad",
+
+                color_discrete_sequence=[
+                    "#D52B1E"
+                ]
+            )
+
+
+            # --------------------------------------------------
+            # Diseño Ejecutivo
+            # --------------------------------------------------
+
+            fig_4.update_layout(
+
+                font=dict(
+                    family="Segoe UI",
+                    size=13,
+                    color="#334155"
+                ),
+
+                title=dict(
+                    font=dict(
+                        size=18,
+                        color="#123B5D"
+                    ),
+                    x=0,
+                    xanchor="left"
+                ),
+
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+
+                height=max(
+                    450,
+                    len(resumen_4) * 35
+                ),
+
+                margin=dict(
+                    l=220,
+                    r=60,
+                    t=65,
+                    b=50
+                ),
+
+                showlegend=False,
+
+                hoverlabel=dict(
+                    bgcolor="#123B5D",
+                    font_color="#FFFFFF",
+                    font_family="Segoe UI"
+                )
+            )
+
+
+            # --------------------------------------------------
+            # Eje X
+            # --------------------------------------------------
+
+            fig_4.update_xaxes(
+                title_text="Cantidad de vehículos",
+                showgrid=True,
+                gridcolor="#E8EEF3",
+                gridwidth=1,
+                zeroline=False
+            )
+
+
+            # --------------------------------------------------
+            # Eje Y
+            # --------------------------------------------------
+
+            fig_4.update_yaxes(
+                title_text="",
+                showgrid=False
+            )
+
+
+            # --------------------------------------------------
+            # Barras y detalle
+            # --------------------------------------------------
+
+            fig_4.update_traces(
+
+                marker_color="#D52B1E",
+                marker_line_width=0,
+
+                textposition="outside",
+
+                cliponaxis=False,
+
+                hovertemplate=(
+                    "<b>%{y}</b><br>"
+                    "Vehículos que cumplen 4 criterios: %{x}"
+                    "<br><br>"
+                    "<b>Detalle:</b><br>"
+                    "%{customdata[0]}"
+                    "<extra></extra>"
+                )
+            )
+
+            # --------------------------------------------------
+            # Mostrar gráfico
+            # --------------------------------------------------
+
+            st.plotly_chart(
+                fig_4,
+                use_container_width=True
+            )
+
+        else:
+            st.info(
+                "No existen vehículos que cumplan los "
+                "4 criterios para los filtros seleccionados."
+            )
+
+    else:
+        st.warning(
+            "No se encontró la columna "
+            "'Cantidad criterios cumplidos'."
+        )
 
 st.subheader("Tabla de resultados")
 df_mostrar = df_filtrado.drop(columns=[c for c in df_filtrado.columns if c.endswith(" num")], errors="ignore").copy()
@@ -1965,18 +2888,110 @@ if "Año Vehículo" in df_mostrar.columns:
         )
     )
 
+# ----------------------------------------------------------
+# ORDEN EJECUTIVO DE COLUMNAS
+# ----------------------------------------------------------
+
+columnas_prioritarias = [
+    "Servicio",
+    "I.R.N.V.M.",
+    "Tipo vehículo",
+    "Año Vehículo",
+    "Antigüedad 2027",
+    "Kilometraje acumulado",
+    "Gasto en mantención acumulada",
+    "Estado",
+    "Priorización",
+    "Cantidad criterios cumplidos"
+]
+
+columnas_prioritarias = [
+    col for col in columnas_prioritarias
+    if col in df_mostrar.columns
+]
+
+otras_columnas = [
+    col for col in df_mostrar.columns
+    if col not in columnas_prioritarias
+]
+
+df_mostrar = df_mostrar[
+    columnas_prioritarias + otras_columnas
+]
 
 # Evita errores PyArrow por columnas mixtas
 df_mostrar = df_mostrar.fillna("").astype(str)
 
-st.dataframe(df_mostrar, use_container_width=True, height=420)
+st.dataframe(
+    df_mostrar,
+    use_container_width=True,
+    hide_index=True,
+    height=520,
+    column_config={
+        "Servicio": st.column_config.TextColumn(
+            "Servicio",
+            width="large"
+        ),
 
-st.subheader("Descargas")
-col_a, col_b, col_c = st.columns(3)
+        "I.R.N.V.M.": st.column_config.TextColumn(
+            "I.R.N.V.M.",
+            width="medium"
+        ),
+
+        "Tipo vehículo": st.column_config.TextColumn(
+            "Tipo vehículo",
+            width="medium"
+        ),
+
+        "Año Vehículo": st.column_config.TextColumn(
+            "Año",
+            width="small"
+        ),
+
+        "Antigüedad 2027": st.column_config.NumberColumn(
+            "Antigüedad 2027",
+            width="small",
+            format="%d años"
+        ),
+
+        "Kilometraje acumulado": st.column_config.TextColumn(
+            "Kilometraje",
+            width="medium"
+        ),
+
+        "Gasto en mantención acumulada": st.column_config.TextColumn(
+            "Gasto mantención",
+            width="medium"
+        ),
+
+        "Estado": st.column_config.TextColumn(
+            "Estado",
+            width="small"
+        ),
+
+        "Priorización": st.column_config.TextColumn(
+            "Priorización",
+            width="small"
+        ),
+
+        "Cantidad criterios cumplidos": st.column_config.NumberColumn(
+            "Criterios",
+            width="small",
+            format="%d"
+        )
+    }
+)
+st.subheader("Descargas y reportes")
+
+st.caption(
+    "Los archivos se generan considerando la selección y filtros actualmente aplicados."
+)
+
+col_a, col_b, col_c, col_d = st.columns(4)
 
 with col_a:
     st.download_button(
-        label="Descargar Excel filtrado",
+        label="Base filtrada Excel",
         data=dataframe_a_excel(df_filtrado),
         file_name="reporte_catastro_filtrado.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1990,23 +3005,25 @@ minuta = generar_minuta(
 
 with col_b:
     st.download_button(
-        label="Descargar minuta TXT",
+        label="Minuta ejecutiva TXT",
         data=minuta.encode("utf-8"),
         file_name="minuta_catastro_vehiculos.txt",
         mime="text/plain",
+        use_container_width=True
     )
 
 with col_c:
     if not propuesta_renovacion_2027.empty:
         st.download_button(
-            label="Descargar proyección de compras 2027",
+            label="Proyección compras 2027",
             data=buffer_proyeccion,
             file_name="proyeccion_compras_vehiculos_2027.xlsx",
             mime=(
                 "application/vnd.openxmlformats-officedocument."
                 "spreadsheetml.sheet"
             ),
-            key="descarga_proyeccion_2027"
+            key="descarga_proyeccion_2027",
+            use_container_width=True
         )
     else:
         st.info(
@@ -2014,14 +3031,16 @@ with col_c:
             "generar la proyección 2027."
         )
         
-with col_c:
+with col_d:
     try:
         pdf_buffer = minuta_a_pdf_bytes(minuta)
         st.download_button(
-            label="Descargar minuta PDF",
+            label="Minuta ejecutiva PDF",
             data=pdf_buffer,
             file_name="minuta_catastro_vehiculos.pdf",
             mime="application/pdf",
+            key="descarga_minuta_pdf",
+            use_container_width=True
         )
     except Exception as e:
         st.warning("No fue posible generar el PDF. Verifique que reportlab esté en requirements.txt.")
